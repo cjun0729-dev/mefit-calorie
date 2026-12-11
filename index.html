@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>체지방 감량 칼로리 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #EEF1EE;
+    --card: #FFFFFF;
+    --ink: #1E2521;
+    --ink-soft: #5C665F;
+    --line: #DADFDA;
+
+    --protein: #B5482A;
+    --protein-bg: #F3DED5;
+    --fat: #C79A2E;
+    --fat-bg: #F3E7C9;
+    --carb: #2F6B5C;
+    --carb-bg: #D9E7E2;
+
+    --fiber: #8A6D3B;
+    --fiber-bg: #EDE4D3;
+
+    --meal-accent: #3B5A6B;
+    --meal-accent-bg: #DCE6E9;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141815;
+      --card: #1C211D;
+      --ink: #EDEFEC;
+      --ink-soft: #9AA39B;
+      --line: #333B34;
+
+      --protein-bg: #3A241C;
+      --fat-bg: #3A311C;
+      --carb-bg: #1F332C;
+      --fiber-bg: #2E2818;
+
+      --meal-accent: #8CB4C4;
+      --meal-accent-bg: #202B2E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141815;
+    --card: #1C211D;
+    --ink: #EDEFEC;
+    --ink-soft: #9AA39B;
+    --line: #333B34;
+
+    --protein-bg: #3A241C;
+    --fat-bg: #3A311C;
+    --carb-bg: #1F332C;
+    --fiber-bg: #2E2818;
+
+    --meal-accent: #8CB4C4;
+    --meal-accent-bg: #202B2E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans KR', -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
+  }
+
+  main {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    line-height: 1.35;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .sub {
+    color: var(--ink-soft);
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 32px;
+  }
+
+  .gender-toggle {
+    display: flex;
+    background: var(--line);
+    border-radius: 13px;
+    padding: 3px;
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+
+  .gender-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .gender-btn.active {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .weight-field {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    transition: border-color 0.15s ease;
+  }
+
+  .weight-field:focus-within {
+    border-color: var(--carb);
+  }
+
+  .weight-field input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .weight-field input::-webkit-outer-spin-button,
+  .weight-field input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .weight-field input[type=number] { -moz-appearance: textfield; }
+
+  .weight-field span {
+    color: var(--ink-soft);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .result-card, .meal-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px 26px 26px;
+  }
+
+  #calcCapture { margin-bottom: 20px; }
+
+  .kcal-headline {
+    text-align: left;
+    margin-bottom: 22px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kcal-number {
+    font-family: 'Fraunces', serif;
+    font-size: 52px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kcal-number small {
+    font-size: 20px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    margin-left: 4px;
+  }
+
+  .kcal-caption {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .quick-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .quick-tab-btn {
+    flex: 1;
+    padding: 11px 10px;
+    border-radius: 12px;
+    border: 1.5px solid;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .quick-tab-btn.tab-meal {
+    border-color: var(--carb);
+    background: var(--carb-bg);
+    color: var(--carb);
+  }
+
+  .quick-tab-btn.tab-meal.active {
+    background: var(--carb);
+    border-color: var(--carb);
+    color: #FFFFFF;
+  }
+
+  .quick-tab-btn.tab-recipe {
+    border-color: var(--protein);
+    background: var(--protein-bg);
+    color: var(--protein);
+  }
+
+  .quick-tab-btn.tab-recipe.active {
+    background: var(--protein);
+    border-color: var(--protein);
+    color: #FFFFFF;
+  }
+
+  .panel-card {
+    margin-bottom: 14px;
+  }
+
+  .bar {
+    display: flex;
+    width: 100%;
+    height: 12px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--line);
+    margin-bottom: 20px;
+  }
+
+  .bar div { height: 100%; transition: width 0.3s ease; }
+  .bar .b-protein { background: var(--protein); }
+  .bar .b-fat { background: var(--fat); }
+  .bar .b-carb { background: var(--carb); }
+
+  .macro-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .macro-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .macro-row.protein { background: var(--protein-bg); }
+  .macro-row.fat { background: var(--fat-bg); }
+  .macro-row.carb { background: var(--carb-bg); }
+  .macro-row.fiber { background: var(--fiber-bg); }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .dot.protein { background: var(--protein); }
+  .dot.fat { background: var(--fat); }
+  .dot.carb { background: var(--carb); }
+  .dot.fiber { background: var(--fiber); }
+
+  .macro-name {
+    font-size: 14px;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .macro-values {
+    text-align: right;
+  }
+
+  .macro-g {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .macro-kcal {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .formula-note {
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+
+  .formula-note strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* meal plan / recipe cards */
+  .meal-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .meal-card h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 19px;
+    margin: 0;
+  }
+
+  .shuffle-btn {
+    flex-shrink: 0;
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .shuffle-btn:hover {
+    border-color: var(--meal-accent);
+    color: var(--meal-accent);
+  }
+
+  .capture-weight {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .capture-header {
+    margin-bottom: 14px;
+  }
+
+  .capture-title {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .meal-caption {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin: 4px 0 22px;
+    line-height: 1.6;
+  }
+
+  .meal-section {
+    margin-bottom: 20px;
+  }
+
+  .meal-section-label {
+    display: inline-flex;
+    align-items: center;
+    background: var(--meal-accent-bg);
+    color: var(--meal-accent);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .food-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 7px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13.5px;
+  }
+
+  .meal-section .food-row:last-of-type {
+    border-bottom: none;
+  }
+
+  .food-name {
+    color: var(--ink);
+  }
+
+  .food-amount {
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    margin-left: 6px;
+  }
+
+  .food-kcal {
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .meal-subtotal {
+    display: flex;
+    justify-content: flex-end;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  .meal-total {
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  .meal-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .meal-total-kcal {
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meal-total-label {
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  .meal-total-macros {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  .meal-total-macros span {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recipe-steps {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .recipe-steps li {
+    margin-bottom: 4px;
+  }
+
+  .recipe-steps li strong {
+    font-weight: 600;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--ink-soft);
+    font-size: 12px;
+    margin-top: 22px;
+    line-height: 1.6;
+  }
+
+  .save-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .save-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .save-status {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>체지방 감량<br>일일 칼로리 계산기</h1>
+  <p class="sub">체중만 입력하면 하루 섭취 칼로리·영양소 목표와 그에 맞춘 식단 예시까지 한 번에 나와요.</p>
+
+  <div class="gender-toggle" role="group" aria-label="성별 선택">
+    <button type="button" id="genderMale" class="gender-btn active">남성</button>
+    <button type="button" id="genderFemale" class="gender-btn">여성</button>
+  </div>
+
+  <div class="input-row">
+    <label class="weight-field">
+      <input type="number" id="weight" value="75" min="30" max="200" step="0.5" inputmode="decimal">
+      <span>kg</span>
+    </label>
+  </div>
+
+  <div id="calcCapture">
+    <div class="capture-header">
+      <div class="capture-title">체지방 감량 칼로리 계산기</div>
+      <div class="capture-weight" id="captureWeight">체중 75kg 기준</div>
+    </div>
+
+    <div class="result-card">
+      <div class="kcal-headline">
+        <div class="kcal-number" id="totalKcal">1,900<small>kcal / 일</small></div>
+        <div class="kcal-caption" id="kcalCaption">체중 × 31 − 450 (체지방 감량 기준)</div>
+      </div>
+
+      <div class="quick-tabs">
+        <button type="button" id="btnMealPlan" class="quick-tab-btn tab-meal no-capture">추천식단</button>
+        <button type="button" id="btnRecipes" class="quick-tab-btn tab-recipe no-capture">다이어트 레시피</button>
+      </div>
+
+      <div class="bar">
+        <div class="b-protein" id="barProtein"></div>
+        <div class="b-fat" id="barFat"></div>
+        <div class="b-carb" id="barCarb"></div>
+      </div>
+
+      <div class="macro-list">
+        <div class="macro-row protein">
+          <span class="dot protein"></span>
+          <span class="macro-name">단백질</span>
+          <div class="macro-values">
+            <div class="macro-g" id="proteinG">150g</div>
+            <div class="macro-kcal" id="proteinKcal">600kcal</div>
+          </div>
+        </div>
+        <div class="macro-row fat">
+          <span class="dot fat"></span>
+          <span class="macro-name">지방</span>
+          <div class="macro-values">
+            <div class="macro-g" id="fatG">60g</div>
+            <div class="macro-kcal" id="fatKcal">540kcal</div>
+          </div>
+        </div>
+        <div class="macro-row carb">
+          <span class="dot carb"></span>
+          <span class="macro-name">탄수화물</span>
+          <div class="macro-values">
+            <div class="macro-g" id="carbG">190g</div>
+            <div class="macro-kcal" id="carbKcal">760kcal</div>
+          </div>
+        </div>
+        <div class="macro-row fiber">
+          <span class="dot fiber"></span>
+          <span class="macro-name">식이섬유</span>
+          <div class="macro-values">
+            <div class="macro-g" id="fiberG">26g</div>
+            <div class="macro-kcal">권장 섭취량</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula-note">
+        <strong>계산식</strong><br>
+        <span id="formulaNote">유지열량 = 체중 × 31 → 하루 섭취 칼로리 = 유지열량 − 450<br>
+        단백질 = 체중 × 2g (4kcal/g) · 지방 = 체중 × 0.8g (9kcal/g) · 탄수화물 = 남은 칼로리 ÷ 4kcal</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card panel-card" id="mealPlanPanel" style="display:none;">
+    <div class="meal-card-header">
+      <h2>오늘의 추천 식단</h2>
+      <button type="button" id="shuffleBtn" class="shuffle-btn no-capture">🔀 다른 식단 보기</button>
+    </div>
+    <div class="capture-weight" id="mealPlanWeightNote">체중 75kg 기준</div>
+    <p class="meal-caption">44가지 다이어트 식품 중에서 매번 다른 조합으로 골라 보여드려요. (fatsecret 영양정보 기준)</p>
+
+    <div id="mealSections"></div>
+
+    <div class="meal-total">
+      <div class="meal-total-row">
+        <span class="meal-total-label">하루 합계</span>
+        <span class="meal-total-kcal" id="mealTotalKcal">0kcal</span>
+      </div>
+      <div class="meal-total-macros">
+        단백질 <span id="mealTotalProtein">0g</span> · 지방 <span id="mealTotalFat">0g</span> · 탄수화물 <span id="mealTotalCarb">0g</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="meal-card panel-card" id="recipePanel" style="display:none;">
+    <h2>다이어트 레시피</h2>
+    <div class="capture-weight" id="recipeWeightNote">체중 75kg 기준</div>
+    <p class="meal-caption">지금 추천식단에 나온 재료들의 간단한 조리법이에요.</p>
+
+    <div id="recipeSections"></div>
+  </div>
+
+  <div class="save-row">
+    <button id="saveImageBtn" class="save-btn" type="button">이미지로 저장</button>
+    <div class="save-status" id="saveStatus"></div>
+  </div>
+
+  <footer>체지방 감량 목적의 일반적인 계산 기준이며, 식단은 예시이니 실제 식성·알레르기에 맞게 재료를 바꿔도 좋아요. 개인 컨디션에 따라 조정이 필요할 수 있어요.</footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+  const weightInput = document.getElementById('weight');
+  const captureWeightEl = document.getElementById('captureWeight');
+  const mealPlanWeightNoteEl = document.getElementById('mealPlanWeightNote');
+  const recipeWeightNoteEl = document.getElementById('recipeWeightNote');
+  const saveBtn = document.getElementById('saveImageBtn');
+  const saveStatus = document.getElementById('saveStatus');
+
+  const BASE_WEIGHT = 75; // 아래 baseAmount들은 75kg 기준으로 설계됨 (fatsecret 영양정보 기준)
+
+  // 역할(role)별 재료 풀 - 끼니마다 이 안에서 무작위로 골라 다양하게 구성 (총 37가지 재료)
+  const ROLE_POOLS = {
+    breakfastCarb: [
+      { name: '오트밀',     baseAmount: 50, unit: 'g', per100: { kcal: 387, fat: 8,   carb: 69,   protein: 14 },  tip: '따뜻한 물이나 우유에 3~5분간 불려서 드세요.' },
+      { name: '통밀식빵',   baseAmount: 70, unit: 'g', per100: { kcal: 278, fat: 5.4, carb: 51.4, protein: 8.4 }, tip: '살짝 구워서 그대로 먹거나 계란·아보카도를 올려보세요.' }
+    ],
+    breakfastProtein: [
+      { name: '무지방 그릭요거트', baseAmount: 150, unit: 'g', per100: { kcal: 55, fat: 0, carb: 3, protein: 10 }, tip: '그대로 먹거나 견과류·과일을 올려 드세요.' },
+      { name: '삶은 계란',         baseAmount: 2,   unit: '개', perUnit: { kcal: 77, fat: 5.28, carb: 0.56, protein: 6.26 }, tip: '끓는 물에 10~12분간 완숙으로 삶아 식힌 뒤 껍질을 벗기세요.' }
+    ],
+    breakfastFruit: [
+      { name: '바나나',     baseAmount: 1,   unit: '개', perUnit: { kcal: 105, fat: 0.39, carb: 26.95, protein: 1.29 }, tip: '껍질을 까서 바로 드세요.' },
+      { name: '블루베리',   baseAmount: 80,  unit: 'g', per100: { kcal: 57, fat: 0.33, carb: 14.49, protein: 0.74 }, tip: '씻어서 그대로 먹거나 요거트에 올려보세요.' },
+      { name: '사과',       baseAmount: 150, unit: 'g', per100: { kcal: 52, fat: 0.17, carb: 13.81, protein: 0.26 }, tip: '깨끗이 씻어 껍질째 슬라이스해서 드세요.' },
+      { name: '딸기',       baseAmount: 150, unit: 'g', per100: { kcal: 32, fat: 0.3,  carb: 7.68,  protein: 0.67 }, tip: '꼭지를 떼고 씻어서 그대로 드세요.' },
+      { name: '키위',       baseAmount: 1,   unit: '개', perUnit: { kcal: 61, fat: 0.52, carb: 14.66, protein: 1.14 }, tip: '반으로 잘라 숟가락으로 떠먹으면 편해요.' },
+      { name: '파인애플',   baseAmount: 100, unit: 'g', per100: { kcal: 90, fat: 0, carb: 22, protein: 0 }, tip: '먹기 좋은 크기로 잘라 그대로 드세요.' },
+      { name: '망고',       baseAmount: 100, unit: 'g', per100: { kcal: 65, fat: 0.27, carb: 17, protein: 0.51 }, tip: '껍질을 벗기고 먹기 좋은 크기로 잘라 드세요.' }
+    ],
+    mainProtein: [
+      { name: '닭가슴살',     baseAmount: 200, unit: 'g', per100: { kcal: 95,  fat: 1,     carb: 0,    protein: 21 },    tip: '소금·후추로 밑간해 팬이나 에어프라이어(180도 15분)로 구워주세요.' },
+      { name: '연어구이',     baseAmount: 180, unit: 'g', per100: { kcal: 171, fat: 7.56,  carb: 0.49, protein: 23.97 }, tip: '소금·후추로 밑간해 팬에 앞뒤로 4~5분씩 구워주세요.' },
+      { name: '새우',         baseAmount: 200, unit: 'g', per100: { kcal: 106, fat: 1.73,  carb: 0.91, protein: 20.31 }, tip: '손질한 새우를 소금·후추, 올리브오일로 팬에 2~3분 볶아주세요.' },
+      { name: '소고기 안심', baseAmount: 150, unit: 'g', per100: { kcal: 195, fat: 11.92, carb: 0,    protein: 20.49 }, tip: '소금·후추로 밑간해 센 불에서 앞뒤로 2~3분씩 구워주세요.' },
+      { name: '두부',         baseAmount: 200, unit: 'g', per100: { kcal: 79,  fat: 4.21,  carb: 2.81, protein: 8.1 },   tip: '키친타올로 물기를 제거한 뒤 팬에 노릇하게 구워주세요.' },
+      { name: '오징어',       baseAmount: 200, unit: 'g', per100: { kcal: 92,  fat: 1.38,  carb: 3.08, protein: 15.58 }, tip: '손질한 오징어를 끓는 물에 데치거나 팬에 볶아주세요.' },
+      { name: '참치 통조림', baseAmount: 150, unit: 'g', per100: { kcal: 116, fat: 0.82,  carb: 0,    protein: 25.51 }, tip: '기름기를 빼고 그대로 먹거나 채소와 곁들이세요.' },
+      { name: '고등어',       baseAmount: 150, unit: 'g', per100: { kcal: 205, fat: 13.89, carb: 0,    protein: 18.6 },  tip: '소금을 살짝 뿌려 팬이나 에어프라이어(180도 12분)에 구워주세요.' },
+      { name: '돼지고기 안심', baseAmount: 150, unit: 'g', per100: { kcal: 110, fat: 2.5, carb: 1, protein: 21 },      tip: '슬라이스해서 그대로 먹거나 살짝 구워 드세요.' },
+      { name: '흰살생선(틸라피아)', baseAmount: 180, unit: 'g', per100: { kcal: 96, fat: 1.7, carb: 0, protein: 20.08 }, tip: '소금·후추로 밑간해 팬에 앞뒤로 3~4분씩 구워주세요.' }
+    ],
+    mainCarb: [
+      { name: '현미밥',     baseAmount: 150, unit: 'g', per100: { kcal: 153, fat: 0.73, carb: 32.83, protein: 3 },    tip: '미리 지어둔 현미밥을 데워서 드세요.' },
+      { name: '군고구마',   baseAmount: 200, unit: 'g', per100: { kcal: 123, fat: 0.49, carb: 28.38, protein: 1.44 }, tip: '통째로 에어프라이어 180도에서 20~25분(또는 오븐 200도 40분) 구워주세요.' },
+      { name: '삶은 감자', baseAmount: 200, unit: 'g', per100: { kcal: 86,  fat: 0.1,  carb: 20.01, protein: 1.86 }, tip: '껍질째 씻어 끓는 물에 20분 정도 삶아주세요.' },
+      { name: '퀴노아',     baseAmount: 150, unit: 'g', per100: { kcal: 143, fat: 2.22, carb: 26.35, protein: 5.01 }, tip: '물에 씻은 퀴노아를 밥짓듯 15분 정도 끓여 익혀주세요.' },
+      { name: '통밀식빵',   baseAmount: 70,  unit: 'g', per100: { kcal: 278, fat: 5.4,  carb: 51.4,  protein: 8.4 },  tip: '살짝 구워서 메인 요리와 곁들이세요.' },
+      { name: '삶은 병아리콩', baseAmount: 150, unit: 'g', per100: { kcal: 164, fat: 2.59, carb: 27.42, protein: 8.86 }, tip: '물에 불려 15~20분 삶거나 시판 삶은 병아리콩을 그대로 드세요.' },
+      { name: '렌틸콩',       baseAmount: 150, unit: 'g', per100: { kcal: 165, fat: 6.76, carb: 18.73, protein: 8.39 }, tip: '물에 씻어 20분 정도 삶거나 조리된 제품을 데워 드세요.' }
+    ],
+    mainVeg: [
+      { name: '브로콜리',   baseAmount: 100, unit: 'g', per100: { kcal: 34, fat: 0.37, carb: 6.64, protein: 2.82 }, tip: '한입 크기로 잘라 끓는 물에 소금을 약간 넣고 2분간 데쳐주세요.' },
+      { name: '시금치나물', baseAmount: 100, unit: 'g', per100: { kcal: 23, fat: 0.39, carb: 3.63, protein: 2.86 }, tip: '끓는 물에 살짝 데친 뒤 찬물에 헹구고 참기름·소금으로 무쳐주세요.' },
+      { name: '양배추',     baseAmount: 100, unit: 'g', per100: { kcal: 24, fat: 0.12, carb: 5.58, protein: 1.44 }, tip: '한입 크기로 썰어 살짝 찌거나 생으로 곁들이세요.' },
+      { name: '파프리카',   baseAmount: 100, unit: 'g', per100: { kcal: 20, fat: 0.17, carb: 4.64, protein: 0.86 }, tip: '씻어서 채 썰어 생으로 먹거나 살짝 볶아주세요.' },
+      { name: '양송이버섯', baseAmount: 100, unit: 'g', per100: { kcal: 24, fat: 0.3,  carb: 3.2,  protein: 2.0 },  tip: '슬라이스해서 마늘·올리브오일에 살짝 볶아주세요.' },
+      { name: '오이',       baseAmount: 100, unit: 'g', per100: { kcal: 12, fat: 0.16, carb: 2.16, protein: 0.59 }, tip: '깨끗이 씻어 슬라이스해서 생으로 드세요.' },
+      { name: '방울토마토', baseAmount: 100, unit: 'g', per100: { kcal: 18, fat: 0.2,  carb: 3.92, protein: 0.88 }, tip: '깨끗이 씻어 그대로 드세요.' },
+      { name: '찐단호박',   baseAmount: 150, unit: 'g', per100: { kcal: 39, fat: 0.27, carb: 9.34, protein: 1.09 }, tip: '한입 크기로 썰어 찜기에 15분 정도 쪄주세요.' },
+      { name: '가지',       baseAmount: 100, unit: 'g', per100: { kcal: 24, fat: 0.19, carb: 5.7,  protein: 1.01 }, tip: '길게 썰어 팬에 살짝 굽거나 쪄서 간장양념에 무쳐주세요.' },
+      { name: '콜리플라워', baseAmount: 100, unit: 'g', per100: { kcal: 25, fat: 0.1,  carb: 5.3,  protein: 1.98 }, tip: '한입 크기로 잘라 끓는 물에 2~3분 데치거나 구워주세요.' },
+      { name: '아스파라거스', baseAmount: 100, unit: 'g', per100: { kcal: 20, fat: 0.12, carb: 3.88, protein: 2.2 }, tip: '밑동을 살짝 잘라내고 끓는 물에 1~2분 데치거나 구워주세요.' }
+    ],
+    mainFat: [
+      { name: '올리브오일', baseAmount: 13.5, unit: 'g', per100: { kcal: 884, fat: 100,   carb: 0,    protein: 0 },  tip: '재료를 구울 때 팬에 둘러 사용하세요.' },
+      { name: '아보카도',   baseAmount: 50,   unit: 'g', per100: { kcal: 160, fat: 14.66, carb: 8.53, protein: 2 },  tip: '반으로 갈라 씨를 제거하고 슬라이스해서 드세요.' },
+      { name: '구운 아몬드', baseAmount: 15,   unit: 'g', per100: { kcal: 550, fat: 35,    carb: 35,   protein: 25 }, tip: '그대로 곁들여 드세요.' },
+      { name: '땅콩버터',   baseAmount: 15,   unit: 'g', per100: { kcal: 576, fat: 48,    carb: 24,   protein: 21 }, tip: '채소나 빵에 발라 드세요.' },
+      { name: '호두',       baseAmount: 15,   unit: 'g', per100: { kcal: 654, fat: 65.21, carb: 13.71, protein: 15.23 }, tip: '그대로 곁들여 드세요.' },
+      { name: '캐슈넛',     baseAmount: 15,   unit: 'g', per100: { kcal: 553, fat: 43.85, carb: 30.19, protein: 18.22 }, tip: '그대로 곁들여 드세요.' }
+    ],
+    snackProtein: [
+      { name: '삶은 계란',         baseAmount: 2,   unit: '개', perUnit: { kcal: 77, fat: 5.28, carb: 0.56, protein: 6.26 }, tip: '끓는 물에 10~12분간 완숙으로 삶아 드세요.' },
+      { name: '무지방 그릭요거트', baseAmount: 100, unit: 'g', per100: { kcal: 55, fat: 0, carb: 3, protein: 10 }, tip: '그대로 드세요.' },
+      { name: '참치 통조림',       baseAmount: 100, unit: 'g', per100: { kcal: 116, fat: 0.82, carb: 0, protein: 25.51 }, tip: '기름기를 빼고 그대로 드세요.' },
+      { name: '두부',             baseAmount: 150, unit: 'g', per100: { kcal: 79, fat: 4.21, carb: 2.81, protein: 8.1 }, tip: '따뜻하게 데치거나 생으로 간장을 곁들이세요.' }
+    ],
+    snackFat: [
+      { name: '구운 아몬드', baseAmount: 15, unit: 'g', per100: { kcal: 550, fat: 35,    carb: 35,    protein: 25 },    tip: '그대로 곁들여 드세요.' },
+      { name: '호두',       baseAmount: 15, unit: 'g', per100: { kcal: 654, fat: 65.21, carb: 13.71, protein: 15.23 }, tip: '그대로 곁들여 드세요.' },
+      { name: '땅콩버터',   baseAmount: 15, unit: 'g', per100: { kcal: 576, fat: 48,    carb: 24,    protein: 21 },    tip: '채소 스틱에 찍어 드세요.' },
+      { name: '아보카도',   baseAmount: 50, unit: 'g', per100: { kcal: 160, fat: 14.66, carb: 8.53,  protein: 2 },     tip: '슬라이스해서 소금을 살짝 뿌려 드세요.' },
+      { name: '캐슈넛',     baseAmount: 15, unit: 'g', per100: { kcal: 553, fat: 43.85, carb: 30.19, protein: 18.22 }, tip: '그대로 곁들여 드세요.' }
+    ],
+    snackFruitVeg: [
+      { name: '방울토마토', baseAmount: 100, unit: 'g', per100: { kcal: 18, fat: 0.2,  carb: 3.92,  protein: 0.88 }, tip: '깨끗이 씻어 그대로 드세요.' },
+      { name: '오이',       baseAmount: 100, unit: 'g', per100: { kcal: 12, fat: 0.16, carb: 2.16,  protein: 0.59 }, tip: '스틱 모양으로 썰어 드세요.' },
+      { name: '사과',       baseAmount: 150, unit: 'g', per100: { kcal: 52, fat: 0.17, carb: 13.81, protein: 0.26 }, tip: '슬라이스해서 드세요.' },
+      { name: '딸기',       baseAmount: 150, unit: 'g', per100: { kcal: 32, fat: 0.3,  carb: 7.68,  protein: 0.67 }, tip: '씻어서 그대로 드세요.' },
+      { name: '키위',       baseAmount: 1,   unit: '개', perUnit: { kcal: 61, fat: 0.52, carb: 14.66, protein: 1.14 }, tip: '반으로 잘라 떠먹으세요.' },
+      { name: '블루베리',   baseAmount: 80,  unit: 'g', per100: { kcal: 57, fat: 0.33, carb: 14.49, protein: 0.74 }, tip: '씻어서 그대로 드세요.' },
+      { name: '파인애플',   baseAmount: 100, unit: 'g', per100: { kcal: 90, fat: 0, carb: 22, protein: 0 }, tip: '먹기 좋은 크기로 잘라 그대로 드세요.' },
+      { name: '망고',       baseAmount: 100, unit: 'g', per100: { kcal: 65, fat: 0.27, carb: 17, protein: 0.51 }, tip: '껍질을 벗기고 먹기 좋은 크기로 잘라 드세요.' }
+    ]
+  };
+
+  const MEAL_STRUCTURE = [
+    { label: '아침', roles: ['breakfastCarb', 'breakfastProtein', 'breakfastFruit'] },
+    { label: '점심', roles: ['mainProtein', 'mainCarb', 'mainVeg', 'mainFat'] },
+    { label: '저녁', roles: ['mainProtein', 'mainCarb', 'mainVeg', 'mainFat'] },
+    { label: '간식', roles: ['snackProtein', 'snackFat', 'snackFruitVeg'] }
+  ];
+
+  function pickRandomItem(roleKey, usedNames) {
+    const pool = ROLE_POOLS[roleKey];
+    const available = pool.filter((item) => !usedNames.has(item.name));
+    const list = available.length > 0 ? available : pool;
+    const chosen = list[Math.floor(Math.random() * list.length)];
+    usedNames.add(chosen.name);
+    return chosen;
+  }
+
+  function generateMealPlan() {
+    const usedNames = new Set();
+    return MEAL_STRUCTURE.map((meal) => ({
+      label: meal.label,
+      items: meal.roles.map((role) => pickRandomItem(role, usedNames))
+    }));
+  }
+
+  let currentMealPlan = generateMealPlan();
+
+  const mealSectionsEl = document.getElementById('mealSections');
+  const recipeSectionsEl = document.getElementById('recipeSections');
+
+  function fmt(n) {
+    return Math.round(n).toLocaleString('ko-KR');
+  }
+
+  function fmt1(n) {
+    const r = Math.round(n * 10) / 10;
+    return (r % 1 === 0) ? String(Math.round(r)) : String(r);
+  }
+
+  function scaledAmount(baseAmount, unit, scale) {
+    const raw = baseAmount * scale;
+    if (unit === '개') {
+      return Math.max(1, Math.round(raw));
+    }
+    if (raw < 20) {
+      return Math.max(1, Math.round(raw));
+    }
+    return Math.max(5, Math.round(raw / 5) * 5);
+  }
+
+  function itemNutrition(item, amount) {
+    if (item.per100) {
+      const f = amount / 100;
+      return {
+        kcal: item.per100.kcal * f,
+        fat: item.per100.fat * f,
+        carb: item.per100.carb * f,
+        protein: item.per100.protein * f
+      };
+    }
+    return {
+      kcal: item.perUnit.kcal * amount,
+      fat: item.perUnit.fat * amount,
+      carb: item.perUnit.carb * amount,
+      protein: item.perUnit.protein * amount
+    };
+  }
+
+  function buildMealSections() {
+    mealSectionsEl.innerHTML = currentMealPlan.map((meal, mi) => `
+      <div class="meal-section" data-meal-index="${mi}">
+        <span class="meal-section-label">${meal.label}</span>
+        ${meal.items.map((item, ii) => `
+          <div class="food-row" data-item-index="${ii}">
+            <span>
+              <span class="food-name">${item.name}</span>
+              <span class="food-amount" data-role="amount"></span>
+            </span>
+            <span class="food-kcal" data-role="kcal"></span>
+          </div>
+        `).join('')}
+        <div class="meal-subtotal" data-role="subtotal"></div>
+      </div>
+    `).join('');
+  }
+
+  function buildRecipeSections() {
+    recipeSectionsEl.innerHTML = currentMealPlan.map((meal) => `
+      <div class="meal-section">
+        <span class="meal-section-label">${meal.label}</span>
+        <ol class="recipe-steps">
+          ${meal.items.map((item) => `<li><strong>${item.name}</strong> — ${item.tip}</li>`).join('')}
+        </ol>
+      </div>
+    `).join('');
+  }
+
+  let currentGender = 'male';
+
+  function calcTargets(w, gender) {
+    let totalKcal, proteinG, fatG;
+
+    if (gender === 'female') {
+      // 여성: 하루 섭취 칼로리 = 체중 × 23, 단백질 2.2g/kg, 지방 0.7g/kg
+      totalKcal = w * 23;
+      proteinG = w * 2.2;
+      fatG = w * 0.7;
+    } else {
+      // 남성: 유지열량(체중 × 31) − 450, 단백질 2g/kg, 지방 0.8g/kg
+      totalKcal = w * 31 - 450;
+      proteinG = w * 2;
+      fatG = w * 0.8;
+    }
+
+    const proteinKcal = proteinG * 4;
+    const fatKcal = fatG * 9;
+    const carbKcal = Math.max(totalKcal - proteinKcal - fatKcal, 0);
+    const carbG = carbKcal / 4;
+    const fiberG = (totalKcal / 1000) * 14;
+
+    return { totalKcal, proteinG, proteinKcal, fatG, fatKcal, carbG, carbKcal, fiberG };
+  }
+
+  function calculate() {
+    let w = parseFloat(weightInput.value);
+    if (isNaN(w) || w <= 0) w = 0;
+
+    const t = calcTargets(w, currentGender);
+
+    const weightLabel = `체중 ${w > 0 ? fmt(w) : 0}kg 기준 (${currentGender === 'female' ? '여성' : '남성'})`;
+    captureWeightEl.textContent = weightLabel;
+    mealPlanWeightNoteEl.textContent = weightLabel;
+    recipeWeightNoteEl.textContent = weightLabel;
+
+    document.getElementById('kcalCaption').textContent = currentGender === 'female'
+      ? '체중 × 23 (체지방 감량 기준)'
+      : '체중 × 31 − 450 (체지방 감량 기준)';
+
+    document.getElementById('formulaNote').innerHTML = currentGender === 'female'
+      ? '하루 섭취 칼로리 = 체중 × 23<br>단백질 = 체중 × 2.2g (4kcal/g) · 지방 = 체중 × 0.7g (9kcal/g) · 탄수화물 = 남은 칼로리 ÷ 4kcal<br>식이섬유 = (하루 섭취 칼로리 ÷ 1000) × 14g'
+      : '유지열량 = 체중 × 31 → 하루 섭취 칼로리 = 유지열량 − 450<br>단백질 = 체중 × 2g (4kcal/g) · 지방 = 체중 × 0.8g (9kcal/g) · 탄수화물 = 남은 칼로리 ÷ 4kcal<br>식이섬유 = (하루 섭취 칼로리 ÷ 1000) × 14g';
+
+    document.getElementById('totalKcal').innerHTML =
+      fmt(t.totalKcal) + '<small>kcal / 일</small>';
+
+    document.getElementById('proteinG').textContent = fmt(t.proteinG) + 'g';
+    document.getElementById('proteinKcal').textContent = fmt(t.proteinKcal) + 'kcal';
+
+    document.getElementById('fatG').textContent = fmt(t.fatG) + 'g';
+    document.getElementById('fatKcal').textContent = fmt(t.fatKcal) + 'kcal';
+
+    document.getElementById('carbG').textContent = fmt(t.carbG) + 'g';
+    document.getElementById('carbKcal').textContent = fmt(t.carbKcal) + 'kcal';
+
+    document.getElementById('fiberG').textContent = fmt(t.fiberG) + 'g';
+
+    const denom = t.proteinKcal + t.fatKcal + t.carbKcal;
+    const pPct = denom > 0 ? (t.proteinKcal / denom) * 100 : 0;
+    const fPct = denom > 0 ? (t.fatKcal / denom) * 100 : 0;
+    const cPct = denom > 0 ? (t.carbKcal / denom) * 100 : 0;
+
+    document.getElementById('barProtein').style.width = pPct + '%';
+    document.getElementById('barFat').style.width = fPct + '%';
+    document.getElementById('barCarb').style.width = cPct + '%';
+
+    // 식단표 갱신: 목표 칼로리 비율(같은 성별의 기준 체중 대비)로 재료 양을 스케일링
+    const baseKcal = calcTargets(BASE_WEIGHT, currentGender).totalKcal;
+    const scale = w > 0 && baseKcal > 0 ? t.totalKcal / baseKcal : 0;
+
+    let dayKcal = 0, dayFat = 0, dayCarb = 0, dayProtein = 0;
+
+    currentMealPlan.forEach((meal, mi) => {
+      let mealKcal = 0;
+      const sectionEl = mealSectionsEl.querySelector(`[data-meal-index="${mi}"]`);
+
+      meal.items.forEach((item, ii) => {
+        const amount = scaledAmount(item.baseAmount, item.unit, scale);
+        const n = itemNutrition(item, amount);
+
+        mealKcal += n.kcal;
+        dayKcal += n.kcal;
+        dayFat += n.fat;
+        dayCarb += n.carb;
+        dayProtein += n.protein;
+
+        const rowEl = sectionEl.querySelector(`[data-item-index="${ii}"]`);
+        rowEl.querySelector('[data-role="amount"]').textContent = `${fmt1(amount)}${item.unit}`;
+        rowEl.querySelector('[data-role="kcal"]').textContent = `${fmt(n.kcal)}kcal`;
+      });
+
+      sectionEl.querySelector('[data-role="subtotal"]').textContent =
+        `${meal.label} 합계 ${fmt(mealKcal)}kcal`;
+    });
+
+    document.getElementById('mealTotalKcal').textContent = fmt(dayKcal) + 'kcal';
+    document.getElementById('mealTotalProtein').textContent = fmt(dayProtein) + 'g';
+    document.getElementById('mealTotalFat').textContent = fmt(dayFat) + 'g';
+    document.getElementById('mealTotalCarb').textContent = fmt(dayCarb) + 'g';
+  }
+
+  buildMealSections();
+  buildRecipeSections();
+  weightInput.addEventListener('input', calculate);
+  calculate();
+
+  // 성별 선택: 남성/여성 계산식 전환
+  const genderMaleBtn = document.getElementById('genderMale');
+  const genderFemaleBtn = document.getElementById('genderFemale');
+
+  function setGender(gender) {
+    currentGender = gender;
+    genderMaleBtn.classList.toggle('active', gender === 'male');
+    genderFemaleBtn.classList.toggle('active', gender === 'female');
+    calculate();
+  }
+
+  genderMaleBtn.addEventListener('click', () => setGender('male'));
+  genderFemaleBtn.addEventListener('click', () => setGender('female'));
+
+  // 식단 새로고침: 재료 풀에서 다시 무작위로 골라 재구성
+  const shuffleBtn = document.getElementById('shuffleBtn');
+  shuffleBtn.addEventListener('click', () => {
+    currentMealPlan = generateMealPlan();
+    buildMealSections();
+    buildRecipeSections();
+    calculate();
+  });
+
+  // 칼로리 옆 탭 버튼: 추천식단 / 다이어트 레시피 (각각 독립적으로 펼치고 접기)
+  const btnMealPlan = document.getElementById('btnMealPlan');
+  const btnRecipes = document.getElementById('btnRecipes');
+  const mealPlanPanel = document.getElementById('mealPlanPanel');
+  const recipePanel = document.getElementById('recipePanel');
+
+  function togglePanel(panel, btn) {
+    const isOpen = panel.style.display !== 'none';
+    panel.style.display = isOpen ? 'none' : 'block';
+    btn.classList.toggle('active', !isOpen);
+  }
+
+  btnMealPlan.addEventListener('click', () => togglePanel(mealPlanPanel, btnMealPlan));
+  btnRecipes.addEventListener('click', () => togglePanel(recipePanel, btnRecipes));
+
+  // 이미지로 저장하기: 계산기 / 추천식단 / 레시피 3장을 한 번에 각각 저장
+  // claude.ai 아티팩트 환경이면 downloads 기능을, 그 외(로컬 파일로 열람 등)에는 브라우저 기본 다운로드를 사용
+  let downloadsApi = null;
+
+  (async function initDownloads() {
+    if (window.claude && typeof window.claude.use === 'function') {
+      try {
+        downloadsApi = await window.claude.use('downloads');
+      } catch (e) {
+        downloadsApi = null;
+      }
+    }
+    // downloadsApi가 없어도 버튼은 계속 보여주고, 클릭 시 브라우저 기본 다운로드로 대체한다
+  })();
+
+  function browserDownloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function captureElementAsBlob(el) {
+    const bg = getComputedStyle(document.body).backgroundColor;
+    const canvas = await html2canvas(el, {
+      backgroundColor: bg,
+      scale: 2,
+      useCORS: true,
+      ignoreElements: (node) => !!(node.classList && node.classList.contains('no-capture'))
+    });
+    return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  }
+
+  async function handleSaveImages() {
+    if (typeof html2canvas !== 'function') {
+      saveStatus.textContent = '이미지 생성 기능을 불러오지 못했어요. 새로고침 후 다시 시도해 주세요.';
+      return;
+    }
+
+    saveBtn.disabled = true;
+
+    const w = parseFloat(weightInput.value) || 0;
+    const calcCaptureEl = document.getElementById('calcCapture');
+
+    // 캡처를 위해 접혀있던 패널을 잠시 펼쳐두고, 끝나면 원래 상태로 되돌린다
+    const mealWasOpen = mealPlanPanel.style.display !== 'none';
+    const recipeWasOpen = recipePanel.style.display !== 'none';
+    mealPlanPanel.style.display = 'block';
+    recipePanel.style.display = 'block';
+
+    const targets = [
+      { el: calcCaptureEl, filename: `calorie-calc-${w}kg.png` },
+      { el: mealPlanPanel,  filename: `calorie-mealplan-${w}kg.png` },
+      { el: recipePanel,    filename: `calorie-recipe-${w}kg.png` }
+    ];
+
+    let savedCount = 0;
+    try {
+      for (let i = 0; i < targets.length; i++) {
+        saveStatus.textContent = `이미지 생성 중... (${i + 1}/${targets.length})`;
+        const blob = await captureElementAsBlob(targets[i].el);
+        if (!blob) continue;
+
+        if (downloadsApi) {
+          await downloadsApi.save({ filename: targets[i].filename, data: blob });
+        } else {
+          browserDownloadBlob(blob, targets[i].filename);
+        }
+        savedCount++;
+      }
+      saveStatus.textContent = `이미지 ${savedCount}장을 저장했어요.`;
+    } catch (err) {
+      if (err && err.code === 'declined') {
+        saveStatus.textContent = savedCount > 0 ? `${savedCount}장 저장 후 취소했어요.` : '';
+      } else if (err && err.code === 'rate_limited') {
+        saveStatus.textContent = '잠시 후 다시 시도해 주세요.';
+      } else {
+        saveStatus.textContent = '저장에 실패했어요. 다시 시도해 주세요.';
+      }
+    } finally {
+      mealPlanPanel.style.display = mealWasOpen ? 'block' : 'none';
+      recipePanel.style.display = recipeWasOpen ? 'block' : 'none';
+      saveBtn.disabled = false;
+      setTimeout(() => { saveStatus.textContent = ''; }, 4000);
+    }
+  }
+
+  saveBtn.addEventListener('click', handleSaveImages);
+</script>
+</body>
+</html>
